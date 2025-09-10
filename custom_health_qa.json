@@ -1,0 +1,19 @@
+[
+    {
+        "question": "What is paracetamol?",
+        "answer": "Paracetamol is a common painkiller used to treat aches and pain. It can also be used to reduce a high temperature (fever)."
+    },
+    {
+        "question": "What are the uses of paracetamol?",
+        "answer": "Paracetamol is used to relieve mild to moderate pain such as headaches, toothache, or sprains, and to reduce fever."
+    },
+    {
+        "question": "What are the side effects of paracetamol?",
+        "answer": "Side effects of paracetamol are rare but may include allergic reactions such as skin rash or swelling. Overdose can cause serious liver damage."
+    }
+    ,
+    {
+        "question": "What is the solution for running nose?",
+        "answer": "A runny nose can be managed by resting, staying hydrated, and using over-the-counter remedies like antihistamines or decongestants. If symptoms persist or are severe, consult a healthcare professional."
+    }
+]
