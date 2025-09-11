@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HealthBot – Your AI Health Assistant</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="main-header">
+        <span class="logo">🧠</span>
+        <div>
+            <h1>HealthBot – Your AI Health Assistant</h1>
+            <p class="subtitle">Get general health information and wellness guidance</p>
+        </div>
+    </div>
+    <div class="chat-outer">
+        <div id="chat-box" class="chat-box"></div>
+        <form id="chat-form" autocomplete="off">
+            <input type="text" id="user-input" placeholder="Ask me about your health concerns..." autocomplete="off" required />
+            <button type="submit" title="Send"><span>&#10148;</span></button>
+        </form>
+        <div class="info-warning">
+            <span class="warn-icon">&#9888;</span> This is for informational purposes only. Always consult healthcare professionals for medical advice.
+        </div>
+    </div>
+    <footer>
+        <div class="footer-disclaimer">HealthBot provides general health information only. In case of emergencies, call 911.</div>
+    </footer>
+    <script>
+        const chatBox = document.getElementById('chat-box');
+        const chatForm = document.getElementById('chat-form');
+        const userInput = document.getElementById('user-input');
+
+        function appendMessage(sender, message, time) {
+            const msgDiv = document.createElement('div');
+            msgDiv.className = sender;
+            msgDiv.innerHTML = `
+                <div class="msg-bubble">
+                    <div class="msg-text">${message}</div>
+                    <div class="msg-meta">${time}</div>
+                </div>
+            `;
+            chatBox.appendChild(msgDiv);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        function getCurrentTime() {
+            const now = new Date();
+            let h = now.getHours();
+            let m = now.getMinutes();
+            const ampm = h >= 12 ? 'pm' : 'am';
+            h = h % 12;
+            h = h ? h : 12;
+            m = m < 10 ? '0' + m : m;
+            return `${h}:${m} ${ampm}`;
+        }
+
+        // Initial welcome message
+        window.onload = function() {
+            appendMessage('bot', "Hello! I'm HealthBot, your AI health assistant. I can help answer general health questions, provide wellness tips, and guide you on when to seek professional medical care. How can I assist you today?", getCurrentTime());
+        };
+
+        chatForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const message = userInput.value.trim();
+            if (!message) return;
+            appendMessage('user', message, getCurrentTime());
+            userInput.value = '';
+            userInput.disabled = true;
+            const response = await fetch('/chat', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ message })
+            });
+            const data = await response.json();
+            appendMessage('bot', data.reply, getCurrentTime());
+            userInput.disabled = false;
+            userInput.focus();
+        });
+    </script>
+</body>
+</html>

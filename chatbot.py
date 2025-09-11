@@ -83,53 +83,49 @@ def extract_topic(text):
 # --------------------------
 # Chat loop
 # --------------------------
-chat_history = []  # To store conversation history for context
 
-while True:
-    user_input = input("You: ").strip().lower()
-    if user_input in exit_phrases:
-        print("HealthBot: Goodbye 👋 Stay healthy!")
-        break
-    # Add user message to history
-    chat_history.append({"role": "user", "content": user_input})
+def get_chatbot_response(user_input, chat_history, state=None):
+    """
+    user_input: str (user's message)
+    chat_history: list of dicts (conversation so far)
+    state: dict (optional, for last_topic, last_topic_embedding)
+    Returns: bot_reply (str), updated state (dict)
+    """
+    import difflib
+    if state is None:
+        state = {"last_topic": None, "last_topic_embedding": None}
+    last_topic = state.get("last_topic")
+    last_topic_embedding = state.get("last_topic_embedding")
 
     # Small talk check
-    import difflib
     small_talk_keys = list(small_talk.keys())
     match = difflib.get_close_matches(user_input, small_talk_keys, n=1, cutoff=0.7)
     if user_input in small_talk:
         bot_reply = small_talk[user_input]
-        print("HealthBot:", bot_reply)
         chat_history.append({"role": "assistant", "content": bot_reply})
-        continue
+        return bot_reply, state
     elif match:
         bot_reply = small_talk[match[0]]
-        print("HealthBot:", bot_reply)
         chat_history.append({"role": "assistant", "content": bot_reply})
-        continue
+        return bot_reply, state
 
     # Encode query
     query_embedding = embedder.encode(user_input, convert_to_tensor=True)
 
-    # --------------------------
     # Context-aware follow-up
-    # --------------------------
     is_follow_up_keyword = any(word in user_input for word in follow_up_keywords)
     is_follow_up_semantic = False
     if last_topic_embedding is not None:
         sim_score = util.cos_sim(query_embedding, last_topic_embedding).item()
-        if sim_score > 0.35:  # lowered threshold for better recall
+        if sim_score > 0.35:
             is_follow_up_semantic = True
 
     if last_topic and (is_follow_up_keyword or is_follow_up_semantic):
         bot_reply = f"You mentioned {last_topic}. Let me share more about it..."
-        print(f"HealthBot: {bot_reply}")
         chat_history.append({"role": "assistant", "content": bot_reply})
-        continue
+        return bot_reply, state
 
-    # --------------------------
     # Semantic search for new health Q
-    # --------------------------
     scores = util.cos_sim(query_embedding, prompt_embeddings)[0]
     best_match_idx = torch.argmax(scores).item()
     best_score = scores[best_match_idx].item()
@@ -139,20 +135,35 @@ while True:
         topic = extract_topic(matched_prompt)
         last_topic = topic
         last_topic_embedding = embedder.encode(matched_prompt, convert_to_tensor=True)
+        state["last_topic"] = last_topic
+        state["last_topic_embedding"] = last_topic_embedding
         bot_reply = responses[best_match_idx]
-        print("HealthBot:", bot_reply)
         chat_history.append({"role": "assistant", "content": bot_reply})
+        return bot_reply, state
     else:
         # Log unmatched question for admin review
         with open("unmatched_small_talk.log", "a", encoding="utf-8") as logf:
             logf.write(user_input + "\n")
-        # Use live small talk API for unmatched general questions, passing full chat history
         try:
             api_response = get_small_talk_response(chat_history)
-            print("HealthBot:", api_response)
             chat_history.append({"role": "assistant", "content": api_response})
+            return api_response, state
         except Exception as e:
             fallback = "I'm not sure how to answer that yet. Please try rephrasing, or ask another health or general question!"
-            print("HealthBot:", fallback)
-            print(f"[API ERROR]: {e}")
             chat_history.append({"role": "assistant", "content": fallback})
+            return fallback, state
+
+# Optional: CLI loop for local testing
+if __name__ == "__main__":
+    print("✅ HealthBot is ready with semantic + context-aware chat!\n")
+    print("💬 Chat with HealthBot! (Type 'bye' to exit)\n")
+    chat_history = []
+    state = {}
+    while True:
+        user_input = input("You: ").strip().lower()
+        if user_input in exit_phrases:
+            print("HealthBot: Goodbye 👋 Stay healthy!")
+            break
+        chat_history.append({"role": "user", "content": user_input})
+        bot_reply, state = get_chatbot_response(user_input, chat_history, state)
+        print("HealthBot:", bot_reply)
