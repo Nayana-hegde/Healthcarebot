@@ -1,5 +1,5 @@
-chatterbot==1.0.5
-chatterbot_corpus
-datasets
-spacy
-en-core-web-sm
+flask
+sentence-transformers
+torch
+transformers
+huggingface_hub
