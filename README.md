@@ -7,7 +7,19 @@ A context-aware healthcare chatbot that answers health-related and general (smal
 - Handles general/small talk using a live API (HuggingFace Inference API)
 - Remembers conversation context for more natural, multi-turn conversations
 - Logs unmatched questions for future improvement
+- Modern web interface (Flask + HTML/CSS/JS)
 - Open source and easy to extend
+
+## Web Interface
+The project includes a modern, interactive web chat interface built with Flask and custom HTML/CSS/JavaScript.
+
+- **Run locally:**
+  ```bash
+  python app.py
+  ```
+  Then open [http://localhost:5000](http://localhost:5000) in your browser.
+- The UI features a clean chat layout, timestamps, and health disclaimers.
+- You can customize the look in `templates/index.html` and `static/style.css`.
 
 ## Setup Instructions
 
@@ -39,7 +51,7 @@ export HF_API_TOKEN=your_actual_token_here
 
 ### 5. Run the chatbot
 ```bash
-python chatbot.py
+python app.py
 ```
 
 ## Example Conversation
